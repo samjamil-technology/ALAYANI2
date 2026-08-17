@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقرير الزيارات الخارجية اليومي - مع التوقيعات</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: #f0f5fb;
+            font-family: 'Segoe UI', 'Tahoma', 'Arial', sans-serif;
+            padding: 25px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .report-container {
+            max-width: 1600px;
+            width: 100%;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.06);
+            padding: 25px 25px 35px;
+            transition: 0.3s;
+        }
+
+        .report-header {
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #d0e2f2;
+            padding-bottom: 15px;
+        }
+        .report-title {
+            font-size: 2.4rem;
+            font-weight: 800;
+            color: #0b2b4a;
+            background: transparent;
+            border: none;
+            text-align: center;
+            width: 100%;
+            font-family: inherit;
+            padding: 5px 10px;
+            border-radius: 10px;
+            transition: 0.2s;
+        }
+        .report-title:focus {
+            outline: 2px solid #7ab0d4;
+            background: #fafff0;
+        }
+        .report-sub {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+        .report-date {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1d4b6e;
+            background: transparent;
+            border: none;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-family: inherit;
+            width: auto;
+            min-width: 150px;
+            text-align: center;
+            transition: 0.2s;
+        }
+        .report-date:focus {
+            outline: 2px solid #7ab0d4;
+            background: #fafff0;
+        }
+        .edit-hint {
+            color: #5a7d9a;
+            font-size: 1rem;
+        }
+
+        .sub-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+            background: #eef4fa;
+            padding: 12px 25px;
+            border-radius: 50px;
+        }
+        .sub-header span {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        .action-bar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            background: white;
+            border: none;
+            padding: 10px 26px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #cbdae8;
+            color: #1f4a6e;
+        }
+        .btn i { font-size: 1rem; }
+        .btn-primary { background: #1d4b6e; border-color: #1d4b6e; color: white; }
+        .btn-primary:hover { background: #12344d; transform: scale(0.97); }
+        .btn-outline:hover { background: #e4edf6; }
+        .btn-success { background: #2b7a4b; border-color: #2b7a4b; color: white; }
+        .btn-success:hover { background: #1d5f39; }
+        .btn-warning { background: #c98f2e; border-color: #b87d22; color: white; }
+        .btn-warning:hover { background: #b0741f; }
+
+        .table-wrapper {
+            overflow-x: auto;
+            margin-top: 5px;
+            border-radius: 20px;
+            border: 1px solid #e2ecf5;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1200px;
+            font-size: 1.1rem;
+            background: white;
+        }
+        th {
+            background: #e8f0f9;
+            color: #0a314a;
+            font-weight: 800;
+            font-size: 1.15rem;
+            padding: 16px 10px;
+            text-align: center;
+            border-bottom: 3px solid #b6cfdf;
+            white-space: nowrap;
+            position: relative;
+        }
+        .th-editable {
+            background: transparent;
+            border: none;
+            font-weight: 800;
+            font-size: 1.15rem;
+            color: #0a314a;
+            text-align: center;
+            width: 100%;
+            font-family: inherit;
+            padding: 6px 8px;
+            border-radius: 6px;
+            transition: 0.2s;
+            cursor: text;
+        }
+        .th-editable:focus {
+            outline: 2px solid #7ab0d4;
+            background: #fafff0;
+        }
+        td {
+            padding: 14px 10px;
+            border-bottom: 1px solid #dee9f2;
+            vertical-align: middle;
+            background-color: white;
+            font-size: 1.05rem;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+        tr:last-child td { border-bottom: none; }
+        td:first-child, th:first-child { padding-right: 12px; }
+
+        .editable-cell {
+            background: #fafdff;
+            transition: background 0.2s;
+            min-width: 80px;
+            font-weight: 500;
+        }
+        .editable-cell:focus {
+            background: #fffbe6;
+            outline: 2px solid #7ab0d4;
+            border-radius: 6px;
+        }
+        .editable-cell:empty::before { content: "…"; color: #b0c7db; }
+
+        .dropdown-select {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: 1.05rem;
+            font-weight: 500;
+            padding: 6px 0;
+            color: #1a3b55;
+            cursor: pointer;
+            outline: none;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+        .dropdown-select:hover { background: #eaf1f9; }
+        .dropdown-select:focus { background: #dce8f3; box-shadow: 0 0 0 2px #7ab0d4; }
+        .dropdown-select option { font-size: 1rem; padding: 4px; }
+
+        .status-cell-inner {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .status-cell-inner select {
+            font-size: 1rem;
+            font-weight: 500;
+            padding: 4px 0;
+        }
+        .status-change-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            justify-content: center;
+            background: #f4f8fc;
+            border-radius: 6px;
+            padding: 4px 8px;
+            border: 1px solid #dce8f3;
+        }
+        .status-change-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #1d4b6e;
+            white-space: nowrap;
+            min-width: 70px;
+        }
+        .status-change-input {
+            border: none;
+            border-bottom: 2px solid #b0c7db;
+            background: transparent;
+            text-align: center;
+            font-size: 1.05rem;
+            font-weight: 500;
+            padding: 4px 6px;
+            width: 70px;
+            font-family: inherit;
+            color: #1a3b55;
+            transition: 0.2s;
+            border-radius: 0;
+            flex: 1;
+        }
+        .status-change-input:focus {
+            outline: none;
+            border-bottom-color: #1d4b6e;
+            background: #f0f8ff;
+        }
+        .status-change-input::placeholder {
+            color: #b0c7db;
+            font-size: 0.8rem;
+        }
+
+        .delete-row-btn {
+            background: none;
+            border: none;
+            color: #b34141;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: 0.2s;
+            padding: 6px 12px;
+            border-radius: 30px;
+        }
+        .delete-row-btn:hover { background: #ffe6e6; color: #a12525; }
+
+        .alert-extra {
+            background: #fef7e7;
+            border-radius: 16px;
+            padding: 16px 24px;
+            margin: 18px 0 10px;
+            border: 1px solid #f7e2b0;
+            color: #7a631b;
+            font-size: 1.1rem;
+            font-weight: 500;
+            line-height: 1.7;
+        }
+        .footer-note {
+            margin-top: 25px;
+            background: #f0f6fe;
+            padding: 18px 28px;
+            border-radius: 20px;
+            border-right: 6px solid #1d4b6e;
+            color: #1d3f5a;
+            font-size: 1.05rem;
+            font-weight: 500;
+            line-height: 1.6;
+        }
+
+        /* ===== قسم التوقيعات ===== */
+        .signatures-section {
+            margin-top: 35px;
+            padding-top: 25px;
+            border-top: 2px dashed #b6cfdf;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-around;
+            gap: 25px 40px;
+        }
+        .signature-box {
+            flex: 1 1 220px;
+            min-width: 200px;
+            text-align: center;
+            padding: 16px 10px;
+            background: #fafdff;
+            border-radius: 16px;
+            border: 1px solid #e2ecf5;
+            transition: 0.2s;
+            position: relative;
+        }
+        .signature-box:hover {
+            background: #f5faff;
+            border-color: #7ab0d4;
+        }
+        .signature-box .signature-check {
+            position: absolute;
+            top: 8px;
+            left: 12px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            background: white;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid #b0c7db;
+            transition: 0.2s;
+            color: #b0c7db;
+        }
+        .signature-box .signature-check.active {
+            border-color: #2b7a4b;
+            color: #2b7a4b;
+            background: #e8f5ee;
+        }
+        .signature-box .signature-check:hover {
+            transform: scale(1.1);
+        }
+        .signature-label {
+            font-weight: 700;
+            color: #0a314a;
+            font-size: 1.1rem;
+            display: block;
+            margin-bottom: 10px;
+            background: transparent;
+            border: none;
+            text-align: center;
+            width: 100%;
+            font-family: inherit;
+            padding: 4px 6px;
+            border-radius: 6px;
+            transition: 0.2s;
+            padding-right: 30px;
+        }
+        .signature-label:focus {
+            outline: 2px solid #7ab0d4;
+            background: #fafff0;
+        }
+        .signature-line {
+            width: 100%;
+            height: 2px;
+            background: #b0c7db;
+            margin: 14px 0 8px;
+        }
+        .signature-input {
+            border: none;
+            border-bottom: 2px solid #b0c7db;
+            background: transparent;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: 500;
+            padding: 8px 10px;
+            width: 90%;
+            font-family: inherit;
+            color: #1d3f5a;
+            transition: 0.2s;
+            border-radius: 0;
+        }
+        .signature-input:focus {
+            outline: none;
+            border-bottom-color: #1d4b6e;
+            background: #f0f8ff;
+        }
+        .signature-input::placeholder { color: #b0c7db; font-size: 0.9rem; }
+        .signature-date {
+            font-size: 0.9rem;
+            color: #5a7d9a;
+            margin-top: 6px;
+            display: block;
+            font-weight: 500;
+        }
+        .signature-date input {
+            border: none;
+            background: transparent;
+            text-align: center;
+            font-family: inherit;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #1d4b6e;
+            width: 110px;
+            border-bottom: 1px dashed #b6cfdf;
+            padding: 4px 6px;
+        }
+        .signature-date input:focus {
+            outline: none;
+            border-bottom-color: #1d4b6e;
+            background: #f0f8ff;
+        }
+
+        /* ========== تنسيق الطباعة ========== */
+        @media print {
+            @page {
+                size: landscape;
+                margin: 0.3in 0.25in;
+            }
+            body {
+                background: white;
+                padding: 0;
+                margin: 0;
+            }
+            .report-container {
+                box-shadow: none;
+                border-radius: 0;
+                padding: 8px 6px;
+                max-width: 100%;
+            }
+            .sub-header .action-bar .btn,
+            .delete-row-btn,
+            .btn,
+            .action-bar .btn {
+                display: none !important;
+            }
+            .edit-hint { display: none !important; }
+            .footer-note { display: none !important; }
+            .alert-extra {
+                background: #f5f0e0;
+                border-color: #dacb9e;
+                font-size: 1rem;
+                padding: 12px 18px;
+            }
+
+            .table-wrapper {
+                border: 1px solid #aaa;
+                border-radius: 8px;
+                overflow-x: visible;
+            }
+            table {
+                min-width: 100%;
+                font-size: 0.95rem;
+                border-collapse: collapse;
+            }
+            th {
+                background: #d9e3ed !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                padding: 10px 6px;
+                font-size: 1rem;
+            }
+            .th-editable {
+                background: transparent !important;
+                color: #0a1f30;
+                font-weight: 800;
+                border: none;
+                outline: none;
+                font-size: 1rem;
+            }
+            td {
+                padding: 10px 6px;
+                border-bottom: 1px solid #ccc;
+                font-size: 0.95rem;
+                font-weight: 500;
+                line-height: 1.5;
+            }
+            .editable-cell:focus { outline: none; background: transparent; }
+            .dropdown-select {
+                border: none;
+                background: transparent;
+                -webkit-appearance: none;
+                appearance: none;
+                color: black;
+                font-weight: 600;
+                padding: 0;
+                font-size: 0.95rem;
+            }
+            .dropdown-select option { color: black; }
+            .status-cell-inner select { font-size: 0.9rem; font-weight: 500; }
+            .status-change-wrapper {
+                background: transparent;
+                border: 1px solid #aaa;
+                padding: 2px 6px;
+            }
+            .status-change-label {
+                font-size: 0.75rem;
+                font-weight: 600;
+                color: #1d4b6e;
+                min-width: 60px;
+            }
+            .status-change-input {
+                border: none;
+                border-bottom: 2px solid #888;
+                background: transparent;
+                color: black;
+                font-size: 0.95rem;
+                font-weight: 500;
+                width: 60px;
+            }
+            .report-title, .report-date {
+                background: transparent !important;
+                border: none !important;
+                outline: none !important;
+            }
+            .report-title { font-size: 2rem; }
+            .report-date { font-size: 1.2rem; }
+            
+            td:last-child, th:last-child { display: none; }
+            table { width: 100%; }
+            th, td { 
+                white-space: normal; 
+                word-break: break-word;
+                padding: 8px 6px;
+            }
+
+            .signatures-section {
+                border-top: 2px solid #aaa;
+                padding-top: 18px;
+                margin-top: 25px;
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-around;
+                gap: 25px 40px;
+            }
+            .signature-box {
+                border: 1px solid #ccc;
+                background: #fafafa;
+                padding: 12px 8px;
+            }
+            .signature-box:not(.selected-for-print) {
+                display: none !important;
+            }
+            .signature-box .signature-check {
+                display: none !important;
+            }
+            .signature-input {
+                border-bottom: 2px solid #888;
+                font-size: 1rem;
+            }
+            .signature-label {
+                font-weight: 800;
+                font-size: 1rem;
+                padding-right: 0;
+            }
+            .fa-edit, .fa-pen-fancy { display: none !important; }
+            .signature-date input { font-size: 0.85rem; }
+        }
+
+        @media screen and (max-width: 700px) {
+            .sub-header { flex-direction: column; gap: 10px; align-items: stretch; }
+            .action-bar { justify-content: center; }
+            .signatures-section { flex-direction: column; align-items: center; }
+            .signature-box { width: 100%; max-width: 320px; }
+            table { font-size: 0.95rem; }
+            th { font-size: 0.95rem; padding: 12px 6px; }
+            td { font-size: 0.9rem; padding: 10px 6px; }
+            .status-change-wrapper { flex-wrap: wrap; }
+        }
+    </style>
+</head>
+<body>
+<div class="report-container" id="reportApp">
+
+    <div class="report-header">
+        <input type="text" class="report-title" value="تقرير الزيارات الخارجية لإدارة المركز" id="mainTitle">
+        <div class="report-sub">
+            <i class="fas fa-calendar-alt" style="color:#1d4b6e; font-size:1.2rem;"></i>
+            <input type="text" class="report-date" value="الأربعاء 15/07/2026" id="reportDate">
+            <span class="edit-hint"><i class="fas fa-edit"></i> (قابل للتعديل)</span>
+        </div>
+    </div>
+
+    <div class="sub-header">
+        <span><i class="fas fa-table"></i> جدول الزيارات</span>
+        <div class="action-bar">
+            <button class="btn btn-outline" onclick="window.print()"><i class="fas fa-print"></i> طباعة (أفقي)</button>
+            <button class="btn btn-outline" id="resetBtn"><i class="fas fa-undo-alt"></i> استعادة</button>
+            <button class="btn btn-success" id="addRowBtn"><i class="fas fa-plus-circle"></i> إضافة طبيب</button>
+        </div>
+    </div>
+
+    <div class="table-wrapper">
+        <table id="visitTable">
+            <thead id="tableHead">
+                <tr>
+                    <th>#</th>
+                    <th><input type="text" class="th-editable" value="اسم الطبيب / الجهة" data-col="doctor"></th>
+                    <th><input type="text" class="th-editable" value="التخصص" data-col="specialty"></th>
+                    <th><input type="text" class="th-editable" value="الفترة" data-col="period"></th>
+                    <th><input type="text" class="th-editable" value="رقم الجوال" data-col="phone"></th>
+                    <th><input type="text" class="th-editable" value="نتائج الزيارة" data-col="results"></th>
+                    <th><input type="text" class="th-editable" value="بيان حالة الطبيب" data-col="status"></th>
+                    <th><input type="text" class="th-editable" value="ملاحظات هامة" data-col="notes"></th>
+                    <th style="width:45px;"></th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+    </div>
+
+    <div class="alert-extra" contenteditable="true" id="extraNote">
+        <i class="fas fa-info-circle" style="margin-left: 10px;"></i>
+        <strong>ملاحظة:</strong> لم تتم جولة الزيارات، نظراً لمرض والدة د/ ناصر الأسطى المفاجئ
+    </div>
+
+    <!-- ===== قسم التوقيعات ===== -->
+    <div class="signatures-section" id="signaturesSection">
+        <div class="signature-box selected-for-print" data-sig="manager">
+            <span class="signature-check active" onclick="toggleSignature(this)"><i class="fas fa-check"></i></span>
+            <input type="text" class="signature-label" value="توقيع مدير المركز" placeholder="توقيع مدير المركز">
+            <div class="signature-line"></div>
+            <input type="text" class="signature-input" placeholder="التوقيع أو الاسم" value="د. أحمد المنصور">
+            <span class="signature-date">
+                <i class="far fa-calendar-alt"></i>
+                <input type="text" value="15/07/2026" placeholder="التاريخ">
+            </span>
+        </div>
+        <div class="signature-box selected-for-print" data-sig="pr">
+            <span class="signature-check active" onclick="toggleSignature(this)"><i class="fas fa-check"></i></span>
+            <input type="text" class="signature-label" value="توقيع مدير العلاقات العامة" placeholder="توقيع مدير العلاقات العامة">
+            <div class="signature-line"></div>
+            <input type="text" class="signature-input" placeholder="التوقيع أو الاسم" value="د. سارة الخالدي">
+            <span class="signature-date">
+                <i class="far fa-calendar-alt"></i>
+                <input type="text" value="15/07/2026" placeholder="التاريخ">
+            </span>
+        </div>
+        <div class="signature-box selected-for-print" data-sig="coordinator">
+            <span class="signature-check active" onclick="toggleSignature(this)"><i class="fas fa-check"></i></span>
+            <input type="text" class="signature-label" value="توقيع منسق الزيارات" placeholder="توقيع منسق الزيارات">
+            <div class="signature-line"></div>
+            <input type="text" class="signature-input" placeholder="التوقيع أو الاسم" value="أ. ناصر الأسطى">
+            <span class="signature-date">
+                <i class="far fa-calendar-alt"></i>
+                <input type="text" value="15/07/2026" placeholder="التاريخ">
+            </span>
+        </div>
+        <div class="signature-box selected-for-print" data-sig="medical">
+            <span class="signature-check active" onclick="toggleSignature(this)"><i class="fas fa-check"></i></span>
+            <input type="text" class="signature-label" value="توقيع رئيس القسم الطبي" placeholder="توقيع رئيس القسم الطبي">
+            <div class="signature-line"></div>
+            <input type="text" class="signature-input" placeholder="التوقيع أو الاسم" value="د. فهد العتيبي">
+            <span class="signature-date">
+                <i class="far fa-calendar-alt"></i>
+                <input type="text" value="15/07/2026" placeholder="التاريخ">
+            </span>
+        </div>
+    </div>
+
+    <div class="footer-note" contenteditable="true" id="footerNote">
+        <i class="fas fa-pen-fancy"></i>
+        <strong>سهولة الإدخال:</strong> اختر من القوائم المنسدلة للتخصص، الفترة، وحالة الطبيب. حقل "نسبة التغير" مفتوح لإدخال أي قيمة.
+        <span style="display:block; margin-top:6px; font-size:0.9rem; color:#2b7a4b;">
+            <i class="fas fa-check-circle"></i> اضغط على علامة الصح بجانب كل توقيع لتحديد ظهوره في الطباعة
+        </span>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const SPECIALTIES = ['نساء وولادة', 'باطنية كلى', 'أطفال', 'جلدية', 'أنف وأذن وحنجرة', 'عظام', 'قلبية', 'جهاز هضمي', 'غدد صماء', 'طب عام'];
+        const PERIODS = ['المسائية', 'الصباحية', 'المسائية المتأخرة', 'طوال اليوم'];
+        const CATEGORIES = ['ضعيف', 'متوسط', 'جيد', 'ممتاز'];
+        const CONDITIONS = ['متراجع', 'ثابت', 'متحسن', 'مستقر'];
+
+        const initialData = [
+            {
+                doctor: "زيارة المركز الجديد: د/ أماني الشجاع",
+                specialty: "نساء وولادة",
+                period: "المسائية",
+                phone: "776 726 907",
+                results: "تمت الزيارة بنجاح، وكان برفقته الدكتورة مديرة التسويق لمستشفى التوفيق. إنطباع الزوار على المركز الجديد ممتاز جداً.",
+                statusCategory: "ضعيف",
+                statusCondition: "متراجع",
+                statusChange: "-4",
+                notes: "تمت الموافقة من الطبيبة على التعاقد مع المركز الجديد. وسيتم ترتيب عقد تبادل منافع مع مستشفى التوفيق."
+            },
+            {
+                doctor: "د/ الهام الظليمي",
+                specialty: "باطنية كلى",
+                period: "المسائية",
+                phone: "73 566 4347",
+                results: "تم عرض التعاقد مع المركز الجديد. إنطباع الدكتور ممتاز على خدمات المركز التشخيصية. نظراً لسفر الدكتورة مسبقاً وإنشغالها مع مرضاها في هذه الفترة، سيتم التنسيق لزيارة المركز الجديد في أقرب فرصة.",
+                statusCategory: "ضعيف",
+                statusCondition: "متراجع",
+                statusChange: "-2",
+                notes: "تحتاج متابعة مستمرة."
+            }
+        ];
+
+        const tbody = document.getElementById('tableBody');
+        const addBtn = document.getElementById('addRowBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        // ----- دوال مساعدة -----
+        function createSelect(options, selectedValue, className = '') {
+            const select = document.createElement('select');
+            select.className = `dropdown-select ${className}`;
+            options.forEach(opt => {
+                const option = document.createElement('option');
+                option.value = opt;
+                option.textContent = opt;
+                if (opt === selectedValue) option.selected = true;
+                select.appendChild(option);
+            });
+            return select;
+        }
+
+        function createStatusCell(category, condition, change) {
+            const container = document.createElement('div');
+            container.className = 'status-cell-inner';
+            container.appendChild(createSelect(CATEGORIES, category, 'status-cat'));
+            container.appendChild(createSelect(CONDITIONS, condition, 'status-cond'));
+            
+            // حقل نسبة التغير مع تسمية
+            const wrapper = document.createElement('div');
+            wrapper.className = 'status-change-wrapper';
+            
+            const label = document.createElement('span');
+            label.className = 'status-change-label';
+            label.textContent = 'نسبة التغير:';
+            
+            const changeInput = document.createElement('input');
+            changeInput.type = 'text';
+            changeInput.className = 'status-change-input';
+            changeInput.placeholder = 'مثال: -4';
+            changeInput.value = change || '';
+            
+            wrapper.appendChild(label);
+            wrapper.appendChild(changeInput);
+            container.appendChild(wrapper);
+            
+            return container;
+        }
+
+        function createRow(data, index) {
+            const tr = document.createElement('tr');
+            const numTd = document.createElement('td');
+            numTd.textContent = index + 1;
+            numTd.style.fontWeight = '700';
+            numTd.style.color = '#1f4a6e';
+            numTd.style.textAlign = 'center';
+            numTd.style.width = '45px';
+            numTd.style.fontSize = '1.1rem';
+            tr.appendChild(numTd);
+
+            const doctorTd = document.createElement('td');
+            doctorTd.className = 'editable-cell';
+            doctorTd.contentEditable = true;
+            doctorTd.textContent = data.doctor || '';
+            tr.appendChild(doctorTd);
+
+            const specTd = document.createElement('td');
+            specTd.appendChild(createSelect(SPECIALTIES, data.specialty || SPECIALTIES[0]));
+            tr.appendChild(specTd);
+
+            const periodTd = document.createElement('td');
+            periodTd.appendChild(createSelect(PERIODS, data.period || PERIODS[0]));
+            tr.appendChild(periodTd);
+
+            const phoneTd = document.createElement('td');
+            phoneTd.className = 'editable-cell';
+            phoneTd.contentEditable = true;
+            phoneTd.textContent = data.phone || '';
+            tr.appendChild(phoneTd);
+
+            const resultsTd = document.createElement('td');
+            resultsTd.className = 'editable-cell';
+            resultsTd.contentEditable = true;
+            resultsTd.textContent = data.results || '';
+            tr.appendChild(resultsTd);
+
+            const statusTd = document.createElement('td');
+            statusTd.appendChild(createStatusCell(
+                data.statusCategory || CATEGORIES[0],
+                data.statusCondition || CONDITIONS[0],
+                data.statusChange || ''
+            ));
+            tr.appendChild(statusTd);
+
+            const notesTd = document.createElement('td');
+            notesTd.className = 'editable-cell note-cell';
+            notesTd.contentEditable = true;
+            notesTd.textContent = data.notes || '';
+            tr.appendChild(notesTd);
+
+            const deleteTd = document.createElement('td');
+            deleteTd.style.textAlign = 'center';
+            const delBtn = document.createElement('button');
+            delBtn.className = 'delete-row-btn';
+            delBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+            delBtn.title = 'حذف هذا الصف';
+            delBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (tbody.children.length <= 1) {
+                    alert('لا يمكن حذف الصف الأخير، يجب أن يبقى صف واحد على الأقل.');
+                    return;
+                }
+                if (confirm('هل أنت متأكد من حذف هذا الصف؟')) {
+                    tr.remove();
+                    renumberRows();
+                }
+            });
+            deleteTd.appendChild(delBtn);
+            tr.appendChild(deleteTd);
+
+            return tr;
+        }
+
+        function renumberRows() {
+            const rows = tbody.querySelectorAll('tr');
+            rows.forEach((row, idx) => {
+                const numTd = row.querySelector('td:first-child');
+                if (numTd) numTd.textContent = idx + 1;
+            });
+        }
+
+        function collectTableData() {
+            const rows = tbody.querySelectorAll('tr');
+            const data = [];
+            rows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (cells.length < 9) return;
+                const doctor = cells[1]?.textContent || '';
+                const specialtySelect = cells[2]?.querySelector('select');
+                const specialty = specialtySelect ? specialtySelect.value : '';
+                const periodSelect = cells[3]?.querySelector('select');
+                const period = periodSelect ? periodSelect.value : '';
+                const phone = cells[4]?.textContent || '';
+                const results = cells[5]?.textContent || '';
+                const statusCell = cells[6];
+                const catSel = statusCell?.querySelector('.status-cat');
+                const condSel = statusCell?.querySelector('.status-cond');
+                const changeInput = statusCell?.querySelector('.status-change-input');
+                const statusCategory = catSel ? catSel.value : CATEGORIES[0];
+                const statusCondition = condSel ? condSel.value : CONDITIONS[0];
+                const statusChange = changeInput ? changeInput.value : '';
+                const notes = cells[7]?.textContent || '';
+                data.push({ doctor, specialty, period, phone, results, statusCategory, statusCondition, statusChange, notes });
+            });
+            return data;
+        }
+
+        function renderTable(data) {
+            tbody.innerHTML = '';
+            data.forEach((item, idx) => {
+                const row = createRow(item, idx);
+                tbody.appendChild(row);
+            });
+        }
+
+        function addNewRow() {
+            const currentData = collectTableData();
+            currentData.push({
+                doctor: 'د/ جديد',
+                specialty: SPECIALTIES[0],
+                period: PERIODS[0],
+                phone: 'رقم الجوال',
+                results: 'نتائج الزيارة',
+                statusCategory: CATEGORIES[0],
+                statusCondition: CONDITIONS[0],
+                statusChange: '',
+                notes: 'ملاحظات'
+            });
+            renderTable(currentData);
+            const lastRow = tbody.lastElementChild;
+            if (lastRow) lastRow.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function resetToDefault() {
+            renderTable(initialData);
+            document.getElementById('mainTitle').value = 'تقرير الزيارات الخارجية لإدارة المركز';
+            document.getElementById('reportDate').value = 'الأربعاء 15/07/2026';
+            document.getElementById('extraNote').innerHTML = '<i class="fas fa-info-circle" style="margin-left: 10px;"></i> <strong>ملاحظة:</strong> لم تتم جولة الزيارات، نظراً لمرض والدة د/ ناصر الأسطى المفاجئ';
+            document.getElementById('footerNote').innerHTML = '<i class="fas fa-pen-fancy"></i> <strong>سهولة الإدخال:</strong> اختر من القوائم المنسدلة للتخصص، الفترة، وحالة الطبيب. حقل "نسبة التغير" مفتوح لإدخال أي قيمة. <span style="display:block; margin-top:6px; font-size:0.9rem; color:#2b7a4b;"><i class="fas fa-check-circle"></i> اضغط على علامة الصح بجانب كل توقيع لتحديد ظهوره في الطباعة</span>';
+
+            const headers = document.querySelectorAll('.th-editable');
+            const headerValues = ['اسم الطبيب / الجهة', 'التخصص', 'الفترة', 'رقم الجوال', 'نتائج الزيارة', 'بيان حالة الطبيب', 'ملاحظات هامة'];
+            headers.forEach((el, idx) => {
+                if (idx < headerValues.length) el.value = headerValues[idx];
+            });
+
+            const sigLabels = document.querySelectorAll('.signature-label');
+            const sigInputs = document.querySelectorAll('.signature-input');
+            const sigDates = document.querySelectorAll('.signature-date input');
+            const defaultLabels = ['توقيع مدير المركز', 'توقيع مدير العلاقات العامة', 'توقيع منسق الزيارات', 'توقيع رئيس القسم الطبي'];
+            const defaultNames = ['د. أحمد المنصور', 'د. سارة الخالدي', 'أ. ناصر الأسطى', 'د. فهد العتيبي'];
+            sigLabels.forEach((el, idx) => { if (idx < defaultLabels.length) el.value = defaultLabels[idx]; });
+            sigInputs.forEach((el, idx) => { if (idx < defaultNames.length) el.value = defaultNames[idx]; });
+            sigDates.forEach(el => { el.value = '15/07/2026'; });
+
+            document.querySelectorAll('.signature-box').forEach(box => {
+                box.classList.add('selected-for-print');
+                const check = box.querySelector('.signature-check');
+                if (check) check.classList.add('active');
+            });
+        }
+
+        window.toggleSignature = function(el) {
+            const box = el.closest('.signature-box');
+            if (!box) return;
+            el.classList.toggle('active');
+            box.classList.toggle('selected-for-print');
+        };
+
+        document.querySelectorAll('.signature-box').forEach(box => {
+            box.classList.add('selected-for-print');
+            const check = box.querySelector('.signature-check');
+            if (check) check.classList.add('active');
+        });
+
+        renderTable(initialData);
+        addBtn.addEventListener('click', addNewRow);
+        resetBtn.addEventListener('click', resetToDefault);
+
+        console.log('✅ النسخة النهائية مع كلمة "نسبة التغير"');
+    })();
+</script>
+</body>
+</html>
